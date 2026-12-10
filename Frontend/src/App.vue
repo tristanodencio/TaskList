@@ -18,7 +18,10 @@ async function request(path, method = 'GET', body = null) {
     headers: { 'Content-Type': 'application/json' },
     body: body ? JSON.stringify(body) : null,
   })
-  if (!res.ok) throw new Error(await res.text())
+  if (!res.ok) {
+    const data = await res.json()
+    throw new Error(data.title?.[0] || data.detail || `Request failed (${res.status})`)
+  }
   return res.status === 204 ? null : res.json()
 }
 
@@ -31,8 +34,8 @@ async function loadAll() {
     users.value = await request('/users/')
     await loadTasks()
     reset()
-  } catch {
-    error.value = 'Cannot reach Django. Is it running?'
+  } catch (requestError) {
+    error.value = requestError.message || 'Cannot reach Django. Is it running?'
   }
 }
 
@@ -47,10 +50,6 @@ function edit(task) {
 
 async function save() {
   error.value = ''
-  if (!form.value.title.trim()) {
-    error.value = 'Title is required'
-    return
-  }
   const data = {
     title: form.value.title,
     notes: form.value.notes,
@@ -66,20 +65,30 @@ async function save() {
     }
     reset()
     await loadTasks()
-  } catch {
-    error.value = 'Could not save the task'
+  } catch (requestError) {
+    error.value = requestError.message || 'Could not save the task'
   }
 }
 
 async function toggle(task) {
-  await request('/tasks/' + task.id + '/', 'PATCH', { is_done: !task.is_done })
-  await loadTasks()
+  error.value = ''
+  try {
+    await request('/tasks/' + task.id + '/toggle/', 'POST')
+    await loadTasks()
+  } catch (requestError) {
+    error.value = requestError.message || 'Could not update the task'
+  }
 }
 
 async function remove(task) {
   if (!confirm('Delete "' + task.title + '"?')) return
-  await request('/tasks/' + task.id + '/', 'DELETE')
-  await loadTasks()
+  error.value = ''
+  try {
+    await request('/tasks/' + task.id + '/', 'DELETE')
+    await loadTasks()
+  } catch (requestError) {
+    error.value = requestError.message || 'Could not delete the task'
+  }
 }
 
 function userName(id) {

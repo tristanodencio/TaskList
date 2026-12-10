@@ -68,7 +68,7 @@ npm ci
 npm run dev
 ```
 
-Open <http://localhost:5173>. The API is at <http://127.0.0.1:8000/api/>.
+Open <http://localhost:5173>. The API is at <http://127.0.0.1:8000/api/>. Django validates task data; send `POST /api/tasks/<id>/toggle/` to toggle a task's completion state.
 
 ## Connect with DBeaver
 
