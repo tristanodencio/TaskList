@@ -17,6 +17,8 @@ from dotenv import load_dotenv
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Prefer backend-local settings; keep the frontend file as a fallback for existing local setups.
+load_dotenv(BASE_DIR / ".env")
 load_dotenv(BASE_DIR.parent / "Frontend" / ".env")
 
 
