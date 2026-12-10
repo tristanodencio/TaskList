@@ -41,15 +41,10 @@ async function loadAll() {
     users.value = await request('/users/')
     await loadTasks()
     reset()
-<<<<<<< HEAD
   } catch (requestError) {
-    error.value = requestError.message || 'Cannot reach Django. Is it running?'
-=======
-  } catch {
-    error.value = 'Cannot reach the API. Make sure Django is running on http://127.0.0.1:8000.'
+    error.value = requestError.message || 'Cannot reach the API. Make sure Django is running on http://127.0.0.1:8000.'
   } finally {
     loading.value = false
->>>>>>> 56f40c06ec40bbe4af640b5a166b654b0267be48
   }
 }
 
@@ -65,20 +60,9 @@ function edit(task) {
 
 async function save() {
   error.value = ''
-<<<<<<< HEAD
-=======
-  if (!form.value.title.trim()) {
-    error.value = 'Title is required.'
-    return
-  }
-  if (!form.value.user) {
-    error.value = 'Please select an owner.'
-    return
-  }
->>>>>>> 56f40c06ec40bbe4af640b5a166b654b0267be48
   const data = {
-    title: form.value.title.trim(),
-    notes: form.value.notes.trim(),
+    title: form.value.title,
+    notes: form.value.notes,
     is_done: form.value.is_done,
     user: form.value.user,
     assignees: form.value.assignees,
@@ -92,53 +76,32 @@ async function save() {
     }
     reset()
     await loadTasks()
-<<<<<<< HEAD
   } catch (requestError) {
     error.value = requestError.message || 'Could not save the task'
-=======
-  } catch {
-    error.value = 'Could not save the task. Please try again.'
   } finally {
     saving.value = false
->>>>>>> 56f40c06ec40bbe4af640b5a166b654b0267be48
   }
 }
 
 async function toggle(task) {
-<<<<<<< HEAD
   error.value = ''
   try {
     await request('/tasks/' + task.id + '/toggle/', 'POST')
     await loadTasks()
   } catch (requestError) {
     error.value = requestError.message || 'Could not update the task'
-=======
-  try {
-    await request('/tasks/' + task.id + '/', 'PATCH', { is_done: !task.is_done })
-    await loadTasks()
-  } catch {
-    error.value = 'Could not update the task.'
->>>>>>> 56f40c06ec40bbe4af640b5a166b654b0267be48
   }
 }
 
 async function remove(task) {
   if (!confirm('Delete "' + task.title + '"?')) return
-<<<<<<< HEAD
   error.value = ''
-  try {
-    await request('/tasks/' + task.id + '/', 'DELETE')
-    await loadTasks()
-  } catch (requestError) {
-    error.value = requestError.message || 'Could not delete the task'
-=======
   try {
     await request('/tasks/' + task.id + '/', 'DELETE')
     if (form.value.id === task.id) reset()
     await loadTasks()
-  } catch {
-    error.value = 'Could not delete the task.'
->>>>>>> 56f40c06ec40bbe4af640b5a166b654b0267be48
+  } catch (requestError) {
+    error.value = requestError.message || 'Could not delete the task'
   }
 }
 
